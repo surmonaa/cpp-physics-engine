@@ -1,0 +1,10 @@
+# Compiled files
+*.exe
+*.o
+*.obj
+
+# Build directories
+build/
+
+# VS Code settings
+.vscode/
