@@ -69,7 +69,7 @@ int main(){
         float deltaTime = GetFrameTime();
         
 
-        for(int i=0; i<balls.size(); i++){
+        for(size_t i=0; i<balls.size(); i++){
             updateBall(balls[i], deltaTime, screenWidth, screenHeight);
         }
 
@@ -79,7 +79,7 @@ int main(){
         BeginDrawing();
         ClearBackground(WHITE);
         
-        for(int i=0; i<balls.size(); i++){
+        for(size_t i=0; i<balls.size(); i++){
             DrawCircle(balls[i].ballX, balls[i].ballY, balls[i].radius, balls[i].color);
         }
 
