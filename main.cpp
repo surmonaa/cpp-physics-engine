@@ -1,6 +1,9 @@
 #include <iostream>
 #include <vector>
+#include <cmath>
+#include <algorithm>
 #include "raylib.h"
+
 
 struct ball{
     double ballX;
@@ -47,6 +50,16 @@ void updateBall(ball &ball, float deltaTime, int screenWidth, int screenHeight){
         ball.ballY += (ball.ballVelocityY * deltaTime);
 }
 
+bool checkColision(ball &a, ball &b){
+    float dx = b.ballX - a.ballX;
+    float dy = b.ballY - a.ballY;
+    float distanceSquared = (dx * dx) + (dy * dy);
+    float radiusSum = a.radius + b.radius;
+
+    return distanceSquared <= radiusSum * radiusSum;
+
+}
+
 int main(){
 
     const int screenWidth = 600;
@@ -67,14 +80,41 @@ int main(){
     while(!WindowShouldClose()){
 
         float deltaTime = GetFrameTime();
-        
+         
+        for(size_t i=0; i<balls.size(); i++){
+            for(size_t j=i+1; j<balls.size(); j++){
+                if(checkColision(balls[i], balls[j])){
+                    float dx = balls[j].ballX - balls[i].ballX;
+                    float dy = balls[j].ballY - balls[i].ballY;
+                    float distance = std::sqrt((dx * dx) + (dy * dy));
+                    float normalX = dx / distance;
+                    float normalY = dy / distance;
+                    
+                    float relativeVelocityX = balls[j].ballVelocityX - balls[i].ballVelocityX;
+                    float relativeVelocityY = balls[j].ballVelocityY - balls[i].ballVelocityY;
+                    
+                    float velocityAlongNormal =
+                        relativeVelocityX * normalX +
+                        relativeVelocityY * normalY;
+                    
+                    if(velocityAlongNormal < 0){
+                        float smallestRestituion = std::min(balls[i].restitution, balls[j].restitution);
+                        float impulse = (((1 + smallestRestituion) * -1) * velocityAlongNormal) / 2;
+                        
+                        balls[i].ballVelocityX -= impulse * normalX;
+                        balls[i].ballVelocityY -= impulse * normalY;
+                        
+                        balls[j].ballVelocityX += impulse * normalX;
+                        balls[j].ballVelocityY += impulse * normalY;
+                    }    
+                }       
+            }    
+        }
 
         for(size_t i=0; i<balls.size(); i++){
             updateBall(balls[i], deltaTime, screenWidth, screenHeight);
         }
-
-
-
+        
 
         BeginDrawing();
         ClearBackground(WHITE);
